@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abasangwabutaro</title>
+    <style>
+   /* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: 
+        linear-gradient(135deg, rgba(15, 12, 41, 0.85), rgba(48, 43, 99, 0.85), rgba(36, 36, 62, 0.85)),
+        url('foo.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+/* Navigation */
+nav {
+    position: fixed;
+    width: 100%;
+    padding: 20px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    background: rgba(15, 12, 41, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+nav.scrolled {
+    background: rgba(15, 12, 41, 0.95);
+    padding: 15px 50px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ff6b6b, #ee5a6f, #c44569);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* Search Button */
+.search-btn {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+    border: none;
+    padding: 10px 25px;
+    border-radius: 25px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+.search-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+}
+
+/* Search Modal */
+.search-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-modal.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.search-container {
+    width: 90%;
+    max-width: 700px;
+    position: relative;
+    animation: slideDown 0.4s ease;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.search-input {
+    width: 100%;
+    padding: 20px 60px 20px 30px;
+    font-size: 24px;
+    border: 2px solid #ff6b6b;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    border-color: #ee5a6f;
+    box-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.close-search {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 30px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.close-search:hover {
+    transform: translateY(-50%) rotate(90deg);
+}
+
+.search-categories {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.category-btn {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.category-btn:hover, .category-btn.active {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+.search-results {
+    margin-top: 30px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.search-result-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-result-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(10px);
+}
+
+/* Hero Section */
+.hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255, 107, 107, 0.2), transparent);
+    border-radius: 50%;
+    top: -250px;
+    right: -250px;
+    animation: float 6s ease-in-out infinite;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(238, 90, 111, 0.2), transparent);
+    border-radius: 50%;
+    bottom: -200px;
+    left: -200px;
+    animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-30px); }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.hero p {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: rgba(213, 211, 211, 0.8);
+    animation: slideUp 1s ease 0.2s both;
+    font-family: serif;
+    font-weight: 200;
+}
+
+.hero-image {
+    max-width: 300px;
+    margin: 20px auto;
+    animation: slideUp 1s ease 0.3s both;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* CTA Buttons */
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    animation: slideUp 1s ease 0.4s both;
+}
+
+.cta-btn {
+    padding: 15px 40px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.cta-primary {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+    color: #fff;
+    box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+}
+
+.cta-primary:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+}
+
+.cta-secondary {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+}
+
+.cta-secondary:hover {
+    background: #fff;
+    color: #302b63;
+    transform: translateY(-5px);
+}
+
+/* Content Section */
+.content-section {
+    padding: 100px 50px;
+    position: relative;
+}
+
+.section-title {
+    font-size: 42px;
+    margin-bottom: 50px;
+    text-align: center;
+    background: linear-gradient(45deg, #fff, #ff6b6b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    border-color: #ff6b6b;
+}
+
+.card-img {
+    width: 100%;
+    height: 350px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    position: relative;
+    overflow: hidden;
+}
+
+.card:nth-child(2) .card-img {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.card:nth-child(3) .card-img {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.card:nth-child(4) .card-img {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.play-btn {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: #302b63;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.card:hover .play-btn {
+    opacity: 1;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.card-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.card-meta {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+}
+
+/* Video Modal */
+.video-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    animation: fadeIn 0.3s ease;
+}
+
+.video-modal.active {
+    display: flex;
+}
+
+.video-container {
+    width: 90%;
+    max-width: 1200px;
+    position: relative;
+}
+
+.video-player {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+}
+
+.close-video {
+    position: absolute;
+    top: -50px;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 40px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.close-video:hover {
+    transform: rotate(90deg);
+}
+
+.video-info {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.video-info h3 {
+    margin-bottom: 10px;
+    font-size: 24px;
+}
+
+.video-info p {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Footer */
+footer {
+    background: rgba(15, 12, 41, 0.8);
+    padding: 50px;
+    text-align: center;
+    margin-top: 100px;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: #ff6b6b;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero p {
+        font-size: 14px;
+    }
+
+    nav {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .content-section {
+        padding: 50px 20px;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <nav id="navbar">
+        <div class="logo">Abasangwabutaro Firms Association</div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#movies">Movies</a>
+            <a href="#music">Music</a>
+            <a href="#trending">Trending</a>
+            <button class="search-btn" onclick="openSearch()">🔍 Search</button>
+        </div>
+    </nav>
+
+    <div class="search-modal" id="searchModal">
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search movies, songs, artists..." id="searchInput">
+            <button class="close-search" onclick="closeSearch()">×</button>
+            <div class="search-categories">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="movies">Movies</button>
+                <button class="category-btn" data-category="songs">Songs</button>
+                <button class="category-btn" data-category="artists">Artists</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <div class="video-modal" id="videoModal">
+        <div class="video-container">
+            <button class="close-video" onclick="closeVideo()">×</button>
+            <video class="video-player" id="videoPlayer" controls>
+                <source id="videoSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="video-info" id="videoInfo">
+                <h3 id="videoTitle"></h3>
+                <p id="videoDescription"></p>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-image">
+                <img src="" alt="Abasangwabutaro" onerror="this.parentElement.style.display='none'">
+            </div>
+            <p>AfA (Abasangwabutaro Firms Association) this is the website for promoting Rwandan</p>
+            <p>History, culture before the Colonies and After through Entertainment</p>
+            <div class="cta-buttons">
+                <button class="cta-btn cta-primary" onclick="openSearch()">Start Exploring</button>
+                <button class="cta-btn cta-secondary" onclick="document.getElementById('movies').scrollIntoView({behavior: 'smooth'})">Browse Content</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" id="movies">
+        <h2 class="section-title">Movies</h2>
+        <div class="cards-container">
+            <div class="card" onclick="playVideo('chriss.mp4', 'WAR2', '2024 • Action • Epic Rwandan war drama showcasing historical battles and heroic stories')">
+                <div class="card-img">
+                    🎬
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">justin beiber</div>
+                    <div class="card-meta">Lonely(official video)</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('until.mp4', 'Ubucuruzi bwa Kera', '2024 • Thriller • A thrilling journey through ancient Rwandan trade routes')">
+                <div class="card-img">
+                    🎭
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">brian</div>
+                    <div class="card-meta">Until</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('lonely.mp4', 'You\'re Mine', '2024 • Romance • A beautiful love story set in modern Rwanda')">
+                <div class="card-img">
+                    🌟
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">lonely</div>
+                    <div class="card-meta">2024 • Romance • 2h 05m</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('still.mp4', 'Time Travel', '2024 • Sci-Fi • Journey through time exploring Rwanda\'s past and future')">
+                <div class="card-img">
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">would you still love me</div>
+                    <div class="card-meta">2024 • Sci-Fi • 2h 30m</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" id="music">
+        <h2 class="section-title">Trending Music</h2>
+        <div class="cards-container">
+            <div class="card" onclick="playVideo('lonely.mp4', 'Who Am I?', 'Phalanx Band • Pop • 2024 - An introspective journey of self-discovery')">
+                <div class="card-img">
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Who Am I?</div>
+                    <div class="card-meta">Phalanx Band • Pop • 2024</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('still.mp4', 'Yanga', 'Jazz Boi • Drill • 2024 - Hard-hitting drill beats with Rwandan flavor')">
+                <div class="card-img">
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Yanga</div>
+                    <div class="card-meta">Jazz Boi • Drill • 2024</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('chriss.mp4', 'Tell Me', 'Jewel ft Shon • Afro • 2024 - Smooth Afrobeat collaboration')">
+                <div class="card-img">
+                    🎤
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Tell Me</div>
+                    <div class="card-meta">Jewel ft Shon • Afro • 2024</div>
+                </div>
+            </div>
+            <div class="card" onclick="playVideo('until.mp4', 'Pull Up', 'DJ Shon • EDM • 2024 - High-energy electronic dance music')">
+                <div class="card-img">
+
+                    <div class="play-btn">▶</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Pull Up</div>
+                    <div class="card-meta">DJ Shon • EDM • 2024</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact</a>
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+                <a href="#help">Help Center</a>
+            </div>
+            <p style="color: rgba(255, 255, 255, 0.6);">© 2025 Abasangwabutaro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const mediaDatabase = [
+            {type: 'movie', title: 'WAR2', file: 'chriss.mp4', genre: 'Action', year: 2024, desc: 'Epic Rwandan war drama'},
+            {type: 'movie', title: 'Ubucuruzi bwa Kera', file: 'until.mp4', genre: 'Thriller', year: 2024, desc: 'Ancient trade routes'},
+            {type: 'movie', title: " justin beber", file: 'lonely.mp4', genre: 'Romance', year: 2024, desc: 'Modern love story'},
+            {type: 'movie', title: 'brian hehra', file: 'still.mp4', genre: 'Sci-Fi', year: 2024, desc: 'Journey through time'},
+            {type: 'song', title: 'justin', file: 'lonely.mp4', artist: 'Phalanx Band', genre: 'Pop', year: 2024},
+            {type: 'song', title: 'Yanga', file: 'still.mp4', artist: 'Jazz Boi', genre: 'Drill', year: 2024},
+            {type: 'song', title: 'Tell Me', file: 'chriss.mp4', artist: 'Jewel ft Shon', genre: 'Afro', year: 2024},
+            {type: 'song', title: 'Pull Up', file: 'until.mp4', artist: 'DJ Shon', genre: 'EDM', year: 2024}
+        ];
+
+        let currentCategory = 'all';
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        function openSearch() {
+            const modal = document.getElementById('searchModal');
+            modal.classList.add('active');
+            document.getElementById('searchInput').focus();
+        }
+
+        function closeSearch() {
+            const modal = document.getElementById('searchModal');
+            modal.classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+
+        function playVideo(filename, title, description) {
+            const modal = document.getElementById('videoModal');
+            const video = document.getElementById('videoPlayer');
+            const source = document.getElementById('videoSource');
+            
+            source.src = filename;
+            video.load();
+            
+            document.getElementById('videoTitle').textContent = title;
+            document.getElementById('videoDescription').textContent = description;
+            
+            modal.classList.add('active');
+            video.play();
+        }
+
+        function closeVideo() {
+            const modal = document.getElementById('videoModal');
+            const video = document.getElementById('videoPlayer');
+            
+            video.pause();
+            video.currentTime = 0;
+            modal.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSearch();
+                closeVideo();
+            }
+        });
+
+        document.getElementById('searchModal').addEventListener('click', (e) => {
+            if (e.target.id === 'searchModal') {
+                closeSearch();
+            }
+        });
+
+        document.getElementById('videoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'videoModal') {
+                closeVideo();
+            }
+        });
+
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+                
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput.value) {
+                    performSearch(searchInput.value);
+                }
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            performSearch(searchTerm);
+        });
+
+        function performSearch(searchTerm) {
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!searchTerm) {
+                resultsContainer.innerHTML = '';
+                return;
+            }
+
+            let filtered = mediaDatabase.filter(item => {
+                const matchesCategory = currentCategory === 'all' || 
+                    (currentCategory === 'movies' && item.type === 'movie') ||
+                    (currentCategory === 'songs' && item.type === 'song') ||
+                    (currentCategory === 'artists' && item.artist && item.artist.toLowerCase().includes(searchTerm));
+                
+                const matchesSearch = item.title.toLowerCase().includes(searchTerm) ||
+                    (item.artist && item.artist.toLowerCase().includes(searchTerm)) ||
+                    (item.genre && item.genre.toLowerCase().includes(searchTerm));
+                
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = '<div class="search-result-item">No results found</div>';
+                return;
+            }
+
+            resultsContainer.innerHTML = filtered.map(item => {
+                const subtitle = item.type === 'movie' 
+                    ? `${item.genre} • ${item.year}`
+                    : `${item.artist} • ${item.genre} • ${item.year}`;
+                
+                const description = item.type === 'movie'
+                    ? `${item.year} • ${item.genre} • ${item.desc}`
+                    : `${item.artist} • ${item.genre} • ${item.year}`;
+                
+                return `
+                    <div class="search-result-item" onclick="playVideo('${item.file}', '${item.title}', '${description}'); closeSearch();">
+                        <strong>${item.title}</strong><br>
+                        <small>${subtitle}</small>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
